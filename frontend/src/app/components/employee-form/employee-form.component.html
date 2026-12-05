@@ -1,0 +1,71 @@
+<div class="card form-card">
+  <h2>{{ isEdit ? 'Edit employee' : 'Add employee' }}</h2>
+
+  @if (serverError()) { <div class="alert error">{{ serverError() }}</div> }
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="grid">
+      <label>First name *
+        <input formControlName="firstName" [class.bad]="invalid('firstName')" />
+        @if (invalid('firstName')) {
+          <small>{{ hasError('firstName','required') ? 'First name is required.' : 'Max 50 characters.' }}</small>
+        }
+      </label>
+
+      <label>Last name *
+        <input formControlName="lastName" [class.bad]="invalid('lastName')" />
+        @if (invalid('lastName')) {
+          <small>{{ hasError('lastName','required') ? 'Last name is required.' : 'Max 50 characters.' }}</small>
+        }
+      </label>
+
+      <label>Email *
+        <input type="email" formControlName="email" [class.bad]="invalid('email')" />
+        @if (invalid('email')) {
+          <small>{{ hasError('email','required') ? 'Email is required.' : 'Enter a valid email.' }}</small>
+        }
+      </label>
+
+      <label>Phone
+        <input formControlName="phone" placeholder="+60123456789" [class.bad]="invalid('phone')" />
+        @if (invalid('phone')) { <small>Enter 8–15 digits (may start with +).</small> }
+      </label>
+
+      <label>Department *
+        <select formControlName="departmentId" [class.bad]="invalid('departmentId')">
+          <option [value]="0" disabled>Select…</option>
+          @for (d of departments; track d.id) { <option [value]="d.id">{{ d.name }}</option> }
+        </select>
+        @if (invalid('departmentId')) { <small>Please choose a department.</small> }
+      </label>
+
+      <label>Position *
+        <input formControlName="position" [class.bad]="invalid('position')" />
+        @if (invalid('position')) { <small>Position is required.</small> }
+      </label>
+
+      <label>Salary (RM) *
+        <input type="number" formControlName="salary" min="0" [class.bad]="invalid('salary')" />
+        @if (invalid('salary')) { <small>Salary must be between 0 and 10,000,000.</small> }
+      </label>
+
+      <label>Hire date *
+        <input type="date" formControlName="hireDate" [class.bad]="invalid('hireDate')" />
+        @if (invalid('hireDate')) {
+          <small>{{ hasError('hireDate','futureDate') ? 'Hire date cannot be in the future.' : 'Hire date is required.' }}</small>
+        }
+      </label>
+
+      <label class="check">
+        <input type="checkbox" formControlName="isActive" /> Active
+      </label>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn" (click)="cancelled.emit()">Cancel</button>
+      <button type="submit" class="btn primary" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : (isEdit ? 'Update' : 'Save') }}
+      </button>
+    </div>
+  </form>
+</div>

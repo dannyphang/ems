@@ -1,0 +1,55 @@
+<div class="toolbar">
+  <input class="search" placeholder="Search name, email or position…"
+         [(ngModel)]="search" (ngModelChange)="onSearch()" />
+  <button class="btn primary" (click)="add()">+ Add employee</button>
+</div>
+
+@if (error()) {
+  <div class="alert error">
+    {{ error() }}
+    <button class="link" (click)="load()">Retry</button>
+  </div>
+}
+@if (success()) { <div class="alert success">{{ success() }}</div> }
+
+@if (showForm()) {
+  <app-employee-form
+    [employee]="editing()"
+    [departments]="departments()"
+    (saved)="onSaved($event)"
+    (cancelled)="showForm.set(false)" />
+}
+
+<div class="card">
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th><th>Email</th><th>Department</th><th>Position</th>
+        <th class="num">Salary</th><th>Hire date</th><th>Status</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @if (loading()) {
+        <tr><td colspan="8" class="empty">Loading…</td></tr>
+      } @else {
+        @for (e of employees(); track e.id) {
+          <tr>
+            <td>{{ e.firstName }} {{ e.lastName }}</td>
+            <td>{{ e.email }}</td>
+            <td>{{ e.departmentName }}</td>
+            <td>{{ e.position }}</td>
+            <td class="num">{{ e.salary | currency:'MYR':'RM ' }}</td>
+            <td>{{ e.hireDate | date:'d MMM y' }}</td>
+            <td><span class="badge" [class.off]="!e.isActive">{{ e.isActive ? 'Active' : 'Inactive' }}</span></td>
+            <td class="actions">
+              <button class="btn small" (click)="edit(e)">Edit</button>
+              <button class="btn small danger" (click)="remove(e)">Delete</button>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="8" class="empty">No employees found.</td></tr>
+        }
+      }
+    </tbody>
+  </table>
+</div>
